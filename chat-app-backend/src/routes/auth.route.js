@@ -4,7 +4,7 @@ import { chekAuth, protectRoute } from "../middleware/auth.middleware.js";
 const router = express.Router();
 
 
-router.post("/register", register);
+router.post("/signup", register);
 router.post("/login", login); 
 router.post("/logout", logout)
 router.patch('/updateprofile', protectRoute, updateProfile);
