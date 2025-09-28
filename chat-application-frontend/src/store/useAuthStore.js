@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 export const useAuthStore = create((set) => ({
   authUser:null,
   isSigningIn: false,
-  isLogingIn: false,
+  isLoggingIn: false,
   isUpdatingProfile: false,
   isCheckingAuth: true,
 
@@ -23,7 +23,7 @@ export const useAuthStore = create((set) => ({
     set({ isSigningUp: true });
     try {
       const response = await axiosInstance.post("/auth/signup", data);
-      await toast.success("Signup successful!");
+      toast.success("Signup successful!");
       set({ authUser: response.data.user, isSigningUp: false });
     } catch (error) {
       set({ isSigningUp: false });
@@ -33,6 +33,22 @@ export const useAuthStore = create((set) => ({
       set({ isSigningUp: false });
     }
   },
+
+  login: async (data)=>{
+    set({ isLoggingIn: true });
+    try {
+      const response = await axiosInstance.post("/auth/login", data);
+      toast.success("Login successful!");
+      set({ authUser: response.data.user });
+    } catch (error) {
+
+      toast.error("Login failed. Please check your credentials.");
+      throw error;
+    } finally {
+      set({ isLoggingIn: false });
+    }
+  },
+
   logout : async () => {
     try {
       await axiosInstance.post("/auth/logout");
@@ -43,4 +59,5 @@ export const useAuthStore = create((set) => ({
       toast.error("Logout failed. Please try again.");
     }
   },
+
 }));
