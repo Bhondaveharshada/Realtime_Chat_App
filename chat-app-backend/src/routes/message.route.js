@@ -5,8 +5,8 @@ import { getMessagesBetweenUsers, getUserForSideBar, sendMessage } from "../cont
 const router = exprees.Router();    
 
 
-router.get("/user/inbox", protectRoute, getUserForSideBar);
-router.get('/user/messages/:id', protectRoute, getMessagesBetweenUsers);
-router.post('/send/message/:id', protectRoute, sendMessage);
+router.get("/users", protectRoute, getUserForSideBar);
+router.get('/user/chat/:id', protectRoute, getMessagesBetweenUsers);
+router.post('/send/:id', protectRoute, sendMessage);
 
 export default router;
