@@ -3,6 +3,7 @@ import { generateToken } from "../lib/utils.js";
 import User from "../models/user.model.js";
 import bcrypt from "bcryptjs";
 
+
 export const register = async (req, res) => {
     const { fullName, email, password } = req.body;
     try {
@@ -71,17 +72,17 @@ export const logout = (req, res) => {
 
 export const updateProfile = async (req, res) => {
     try {
-        const { profilePic } = req.body;  
+
+        const { profilePic } = req.body;
+        console.log(req.body);  
         const user = await User.findById(req.user.id);
         if(!profilePic){
             return res.status(400).json({ message: "Please provide profile picture" });
         }
-        await cloudinary.uploader.destroy(user.public_id); // Delete previous image from Cloudinary
-        const result = await cloudinary.uploader.upload(profilePic, {
-            folder: 'profile_pics', 
-            width: 150,
-            crop: "scale"
-        });  
+        if(user.public_id){
+            await cloudinary.uploader.destroy(user.public_id); // Delete previous image from Cloudinary
+        }
+        const result = await cloudinary.uploader.upload(profilePic); 
         const updatedUser = await User.findByIdAndUpdate(req.user.id, {
             profilePic: result.secure_url,
             public_id: result.public_id

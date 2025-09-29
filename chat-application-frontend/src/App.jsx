@@ -9,14 +9,24 @@ import ProfilePage from "./pages/ProfilePage";
 import { useAuthStore } from "./store/useAuthStore";
 import { Loader } from "lucide-react";
 import { Toaster } from "react-hot-toast";
+import { useThemeStore } from "./store/useThemeStore";
 
 const App = () => {
-  const { authUser, checkAuth , isCheckingAuth } = useAuthStore();
+  const { authUser, checkAuth, isCheckingAuth } = useAuthStore();
+  const { theme } = useThemeStore();
+
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
-  console.log("Auth User:", authUser);
-  if (isCheckingAuth && !authUser) 
+
+  // ✅ Apply theme globally to <html>
+  useEffect(() => {
+    if (theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+    }
+  }, [theme]);
+
+  if (isCheckingAuth && !authUser)
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader className="animate-spin" />
@@ -24,19 +34,31 @@ const App = () => {
     );
 
   return (
-    <>
+    <div className="app min-h-screen">
       <Navbar />
       <Routes>
-        {/* Define your routes here */}
-        <Route path="/" element={authUser ? <HomePage/> : <Navigate to="/login"/>} />
-        <Route path="/signup" element={!authUser ? <SignUpPage /> : <Navigate to="/"/>} />
-        <Route path="/login" element={!authUser ?<LoginPage /> : <Navigate to="/"/>} />
+        <Route
+          path="/"
+          element={authUser ? <HomePage /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/signup"
+          element={!authUser ? <SignUpPage /> : <Navigate to="/" />}
+        />
+        <Route
+          path="/login"
+          element={!authUser ? <LoginPage /> : <Navigate to="/" />}
+        />
         <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/profile" element={authUser ?<ProfilePage /> : <Navigate to="/login"/>} />
+        <Route
+          path="/profile"
+          element={authUser ? <ProfilePage /> : <Navigate to="/login" />}
+        />
       </Routes>
 
       <Toaster position="top-center" reverseOrder={false} />
-    </>
+    </div>
   );
 };
+
 export default App;

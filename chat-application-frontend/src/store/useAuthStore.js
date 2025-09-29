@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
 
+
 export const useAuthStore = create((set) => ({
   authUser:null,
   isSigningIn: false,
@@ -59,5 +60,19 @@ export const useAuthStore = create((set) => ({
       toast.error("Logout failed. Please try again.");
     }
   },
+
+  updateProfile: async (data) => {
+    set({ isUpdatingProfile: true });
+    try {
+      const response = await axiosInstance.patch("/auth/updateprofile", data);
+      set({ authUser: response.data.user,  });
+      toast.success("Profile updated successfully!");
+    } catch (error) {
+      return toast.error(error?.data?.message || "Profile update failed. Please try again.");
+    }
+    finally {
+      set({ isUpdatingProfile: false });  
+    }
+  }
 
 }));

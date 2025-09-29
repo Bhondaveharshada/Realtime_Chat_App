@@ -7,17 +7,23 @@ import messageRoutes from "./routes/message.route.js";
 dotenv.config();
 
 import { connectDB } from "./lib/db.js";
+import bodyParser from "body-parser";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+
+app.use(bodyParser.json({ limit: "200mb" }));
+app.use(bodyParser.urlencoded({ limit: "200mb", extended: true }));
+
 app.use(cors({
-    origin: "http://localhost:5175",
+    origin: "http://localhost:5173",
     credentials: true,
 }));
 
 app.use(cookieParser());
 app.use(express.json());
+
 app.use("/api/auth", authRoutes);
 app.use("/api/message", messageRoutes);
 
