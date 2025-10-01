@@ -1,5 +1,6 @@
 import Message from "../models/message.model.js";
 import User from "../models/user.model.js";
+import cloudinary from "../lib/cloudinary.js";
 
 export const getUserForSideBar = async (req, res) => {
    try {
@@ -38,12 +39,11 @@ export const sendMessage = async (req, res) => {
         const senderId = req.user.id;
         const { text, image} = req.body;
         const {id:receiverId} = req.params; 
-       
+        console.log(senderId, receiverId )
         let imageUrl ;
         if(image){
             const uploadedImage = await cloudinary.uploader.upload(image, {
                 folder: "chat-app",
-                resource_type: "image"
             });
             imageUrl = uploadedImage.secure_url;
         }
@@ -58,6 +58,7 @@ export const sendMessage = async (req, res) => {
         
         res.status(201).json(newMessage);
     } catch (error) {
-        return res.status(500).json({message: "Server Error", error:error.message});
+        console.log("error ", error)
+        return res.status(500).json({error: "Server Error", message:error.message});
     }   
 };

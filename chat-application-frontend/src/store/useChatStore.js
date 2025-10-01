@@ -30,7 +30,7 @@ export const useChatStore = create((set, get) => ({
   getMessages: async (userId) => {
     set({ isMessagesLoading: true, selectedUser: userId });
     try {
-      const response = await axiosInstance.get(`/message/${userId}`);
+      const response = await axiosInstance.get(`/message/user/chat/${userId}`);
       set({ messages: response.data });
       return response.data;
     } catch (error) {
@@ -40,4 +40,15 @@ export const useChatStore = create((set, get) => ({
       set({ isMessagesLoading: false });
     }
   },
+
+  sendMessage : async (messageData)=>{
+    const {messages , selectedUser} = get()
+    try {
+      const response = await axiosInstance.post(`/message/send/${selectedUser._id}`,messageData);
+      set({messages:[...messages, response.data]})
+
+    } catch (error) {
+      toast.error(error.response.data.message);
+    }
+  }
 }));

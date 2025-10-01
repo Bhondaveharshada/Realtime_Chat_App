@@ -2,12 +2,15 @@ import React, { useEffect } from 'react'
 import { useChatStore } from '../store/useChatStore';
 import SidebarSkeleton from './skeletons/SidebarSkeleton';
 import { Users } from 'lucide-react';
+import { useAuthStore } from '../store/useAuthStore';
 
 const Sidebar = () => {
 
   const { fetchUsers, users, selectedUser, setSelectedUser, isUsersLoading } = useChatStore();
 
-  const onlineUsers =[];
+  const { onlineUsers } = useAuthStore();
+
+  console.log("Selected User in Sidebar:", selectedUser);
   
   useEffect(() => {
     fetchUsers();
@@ -32,7 +35,7 @@ const Sidebar = () => {
           <button
            key={user.id}
            onClick={() => setSelectedUser(user)}
-           className={`w-full p-3 flex items-center gap-3 hover:bg-base-3000 transition-colors ${selectedUser?.id === user.id ? 'bg-base-300 ring-1 ring-base-300' : ''}`}
+           className={`w-full p-3 flex items-center gap-3 hover:bg-base-3000 transition-colors ${selectedUser?._id === user._id ? 'bg-base-300 ring-1 ring-base-300' : ''}`}
            >
             <div className='relative'>
               <img
