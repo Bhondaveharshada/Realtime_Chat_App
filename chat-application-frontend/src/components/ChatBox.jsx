@@ -1,39 +1,48 @@
-import React, { use, useEffect, useRef } from 'react'
-import { useChatStore } from '../store/useChatStore';
-import ChatHeader from './ChatHeader';
-import MessageInput from './MessageInput';
+import { useChatStore } from "../store/useChatStore";
+import { useEffect, useRef } from "react";
+
+import ChatHeader from "./ChatHeader";
+import MessageInput from "./MessageInput";
 import MessageSkeleton from "./skeletons/MessageSkeleton";
-import { useAuthStore } from '../store/useAuthStore';
-import { formatMessageTime } from '../lib/utils';
+import { useAuthStore } from "../store/useAuthStore";
+import { formatMessageTime } from "../lib/utils";
 
 const ChatBox = () => {
-
-  const {messages, getMessages, isMessagesLoading, selectedUser} = useChatStore();
-  const {authUser} = useAuthStore();
-  const messageEndRef = useRef(null)
+  const {
+    messages,
+    getMessages,
+    isMessagesLoading,
+    selectedUser,
+    listenToMessages,
+    unsubscribeFromMessages,
+  } = useChatStore();
+  const { authUser } = useAuthStore();
+  const messageEndRef = useRef(null);
 
   useEffect(() => {
-    if (selectedUser) {
-      getMessages(selectedUser._id);
-      
-    }
-  }, [getMessages]);
+    getMessages(selectedUser._id);
 
-   useEffect(() => {
+    listenToMessages();
+
+    return () => unsubscribeFromMessages();
+  }, [selectedUser._id, getMessages, listenToMessages, unsubscribeFromMessages]);
+
+  useEffect(() => {
     if (messageEndRef.current && messages) {
       messageEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
 
-
-  if (isMessagesLoading) return (
-    <div className="flex-1 flex flex-col overflow-auto">
+  if (isMessagesLoading) {
+    return (
+      <div className="flex-1 flex flex-col overflow-auto">
         <ChatHeader />
         <MessageSkeleton />
         <MessageInput />
       </div>
     );
-  
+  }
+
 
 
   return (

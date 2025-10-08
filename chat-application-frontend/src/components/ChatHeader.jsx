@@ -20,7 +20,7 @@ const ChatHeader = () => {
           {/* User info Name and (Online/offline) */}
           <div>
             <h3 className='font-medium'>{selectedUser.fullName}</h3>
-            <p className='text-sm text-base-content/60'>{onlineUsers.includes(selectedUser._id)? "online": "offline"}</p>
+            <p className='text-sm text-base-content/60'>{onlineUsers?.includes(selectedUser._id)? "online": "offline"}</p>
           </div>
           </div>
 

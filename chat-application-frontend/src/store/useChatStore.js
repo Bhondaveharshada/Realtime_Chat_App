@@ -11,7 +11,7 @@ export const useChatStore = create((set, get) => ({
   isUsersLoading: false,
   isMessagesLoading: false,
 
-  setSelectedUser: (user) => set({ selectedUser: user }),
+ 
 
   fetchUsers: async () => {
     set({ isUsersLoading: true });
@@ -28,7 +28,7 @@ export const useChatStore = create((set, get) => ({
   },
 
   getMessages: async (userId) => {
-    set({ isMessagesLoading: true, selectedUser: userId });
+    set({ isMessagesLoading: true });
     try {
       const response = await axiosInstance.get(`/message/user/chat/${userId}`);
       set({ messages: response.data });
@@ -51,5 +51,26 @@ export const useChatStore = create((set, get) => ({
     } catch (error) {
       toast.error(error.response.data.message);
     }
-  }
+  },
+
+  listenToMessages : () =>{
+        const {selectedUser} = get();
+        if(!selectedUser) return; 
+        const socket = useAuthStore.getState().socket;
+
+        socket.on('newMessage',(newMessage)=>{
+          const isMessageSentFromSelectUser = newMessage.senderId === selectedUser._id 
+          if(!isMessageSentFromSelectUser) return ;
+               set({
+                messages: [...get().messages, newMessage]
+              });
+        });
+      
+  },
+
+  unsubscribeFromMessages : ()=>{
+        const socket = useAuthStore.getState().socket;
+        socket.off('newMessage')
+  },
+   setSelectedUser: (selectedUser) => set({ selectedUser }),
 }));

@@ -12,13 +12,31 @@ const io = new Server(server,{
     cors: {
         origin: ['http://localhost:5173','http://localhost:5174']
     }
-})
+});
+
+export function getReceiverSocketId(userId) {
+    return userSocketMap[userId];
+}
+
+// used to store the online users
+const userSocketMap = []  // {userId: socket.id}
 
 io.on('connection', (socket)=>{
      console.log("New client connected:", socket.id)
 
+     const userId = socket.handshake.query.userId;
+     if(userId){
+        userSocketMap[userId] = socket.id;
+     }
+     console.log(userSocketMap)
+
+     //io.emit() used to send events to all connected clients (broadcasting) 
+     io.emit('getOnlineUsers',Object.keys(userSocketMap))
+
      socket.on('disconnect',()=>{
         console.log("user disconnected", socket.id)
+        delete userSocketMap[userId];
+        io.emit('getOnlineUsers', Object.keys(userSocketMap));
      });
 });
 
