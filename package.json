@@ -1,0 +1,21 @@
+{
+  "name": "chat-app",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build":"npm install --prefix chat-app-backend && npm install --prefix chat-application-frontend && npm run build --prefix chat-application-frontend",
+    "start": "npm run start --prefix chat-app-backend"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bhondaveharshada/Realtime_Chat_App.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Bhondaveharshada/Realtime_Chat_App/issues"
+  },
+  "homepage": "https://github.com/Bhondaveharshada/Realtime_Chat_App#readme",
+  "description": ""
+}
