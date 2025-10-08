@@ -32,6 +32,7 @@ export const useChatStore = create((set, get) => ({
     try {
       const response = await axiosInstance.get(`/message/user/chat/${userId}`);
       set({ messages: response.data });
+      console.log("response of messages",response.data)
       return response.data;
     } catch (error) {
       

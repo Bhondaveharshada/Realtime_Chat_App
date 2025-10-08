@@ -1,20 +1,24 @@
 import { create } from "zustand";
 import { axiosInstance } from "../lib/axios";
 import toast from "react-hot-toast";
+import {io} from 'socket.io-client'
 
+const BASE_URL = 'http://localhost:4000'
 
-export const useAuthStore = create((set) => ({
+export const useAuthStore = create((set,get) => ({
   authUser:null,
   isSigningIn: false,
   isLoggingIn: false,
   isUpdatingProfile: false,
   isCheckingAuth: true,
   onlineUsers:[],
+  socket :[],
 
   checkAuth: async () => {
     try {
         const response = await axiosInstance.get("/auth/checkauth");
         set({ authUser: response.data.user, isCheckingAuth: false });
+        get().connectSocket();
     } catch (error) {
         set({ authUser: null, isCheckingAuth: false });
         console.error("Error in checkAuth:", error);
@@ -25,8 +29,9 @@ export const useAuthStore = create((set) => ({
     set({ isSigningUp: true });
     try {
       const response = await axiosInstance.post("/auth/signup", data);
-      toast.success("Signup successful!");
       set({ authUser: response.data.user, isSigningUp: false });
+      toast.success("Signup successful!");
+      get().connectSocket();
     } catch (error) {
       set({ isSigningUp: false });
       console.error("Error in signup:", error);
@@ -40,8 +45,9 @@ export const useAuthStore = create((set) => ({
     set({ isLoggingIn: true });
     try {
       const response = await axiosInstance.post("/auth/login", data);
-      toast.success("Login successful!");
       set({ authUser: response.data.user });
+      toast.success("Login successful!");
+      get().connectSocket();
     } catch (error) {
 
       toast.error("Login failed. Please check your credentials.");
@@ -56,6 +62,7 @@ export const useAuthStore = create((set) => ({
       await axiosInstance.post("/auth/logout");
       set({ authUser: null });
       toast.success("Logout successful!");
+      get().disConnectSocket();
     } catch (error) {
       console.error("Error in logout:", error);
       toast.error("Logout failed. Please try again.");
@@ -74,6 +81,18 @@ export const useAuthStore = create((set) => ({
     finally {
       set({ isUpdatingProfile: false });  
     }
+  },
+
+  connectSocket: async() =>{
+       const {authUser} = get();
+       if(!authUser || get().socket?.connected) return;
+       const socket = io(BASE_URL);
+       socket.connect();
+
+       set({socket:socket});
+  },
+  disConnectSocket: async()=>{
+    if(get().socket?.connected) get().socket.disconnect() ;
   }
 
 }));
